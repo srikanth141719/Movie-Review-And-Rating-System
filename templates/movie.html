@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="card" style="margin-bottom: 30px;">
+        <h1>{{ movie.title }}</h1>
+        <p class="stars" style="font-size: 1.2em;">Average Rating: {{ "%.1f"|format(movie.avg_rating) }} / 5</p>
+        <p>{{ movie.description }}</p>
+    </div>
+
+    <h2>Reviews</h2>
+    
+    <!-- Review Submission Form (Only if logged in) -->
+    {% if session.user_id %}
+    <div style="margin-bottom: 30px;">
+        <h3>Leave a Review</h3>
+        <form method="POST">
+            <label for="rating">Rating (1-5):</label>
+            <select name="rating" id="rating" required>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Good</option>
+                <option value="3">3 - Average</option>
+                <option value="2">2 - Poor</option>
+                <option value="1">1 - Terrible</option>
+            </select>
+            
+            <label for="comment">Your Comment:</label>
+            <textarea name="comment" id="comment" rows="4" required></textarea>
+            
+            <button type="submit">Submit Review</button>
+        </form>
+    </div>
+    {% else %}
+    <p><a href="{{ url_for('login') }}">Log in</a> to leave a review.</p>
+    {% endif %}
+
+    <!-- List of Reviews -->
+    <div class="card">
+        {% for review in reviews %}
+        <div class="review-box">
+            <p>
+                <strong>{{ review.username }}</strong> rated it <span class="stars">{{ review.rating }}/5</span>
+            </p>
+            <p>{{ review.comment }}</p>
+
+            <!-- Admin Moderation Button -->
+            {% if session.is_admin %}
+            <form action="{{ url_for('delete_review', review_id=review.id) }}" method="POST" class="inline-form">
+                <input type="hidden" name="movie_id" value="{{ movie.id }}">
+                <button type="submit" class="danger" style="padding: 5px 10px; font-size: 12px;">Delete Review (Admin)</button>
+            </form>
+            {% endif %}
+        </div>
+        {% else %}
+        <p>No reviews yet. Be the first!</p>
+        {% endfor %}
+    </div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <!-- Recommendations Section -->
+    {% if recommendations and not search_query %}
+    <section>
+        <h2>🌟 Top Recommended Movies</h2>
+        <div class="movie-grid">
+            {% for rec in recommendations %}
+            <div class="card">
+                <h3><a href="{{ url_for('movie_detail', movie_id=rec.id) }}">{{ rec.title }}</a></h3>
+                <p class="stars">Rating: {{ "%.1f"|format(rec.avg_rating) }} / 5</p>
+                <p>{{ rec.description[:100] }}...</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    <hr style="margin: 40px 0; border: 0; border-top: 1px solid #ccc;">
+    {% endif %}
+
+    <!-- Search Section -->
+    <div style="text-align: center; margin-bottom: 30px;">
+        <form method="GET" action="{{ url_for('index') }}" class="inline-form" style="display: flex; gap: 10px; justify-content: center; max-width: 600px; margin: 0 auto;">
+            <input type="text" name="search" placeholder="Search for a movie..." value="{{ search_query }}" style="margin: 0; flex: 1;">
+            <button type="submit" style="margin: 0;">Search</button>
+        </form>
+    </div>
+
+    <!-- All Movies List -->
+    <h2>{% if search_query %}Search Results for "{{ search_query }}"{% else %}All Movies{% endif %}</h2>
+    <div class="movie-grid">
+        {% for movie in movies %}
+        <div class="card">
+            <h3><a href="{{ url_for('movie_detail', movie_id=movie.id) }}">{{ movie.title }}</a></h3>
+            <p class="stars">Rating: {{ "%.1f"|format(movie.avg_rating) }} / 5</p>
+            <p>{{ movie.description[:100] }}...</p>
+            <a href="{{ url_for('movie_detail', movie_id=movie.id) }}">View Details & Reviews</a>
+        </div>
+        {% else %}
+        <p>No movies found.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
